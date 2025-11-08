@@ -1,9 +1,8 @@
 // src/services/api.js
 import axios from 'axios';
 
-// আমাদের ফেক API-এর বেস URL
 const api = axios.create({
-  baseURL: 'https://jsonplaceholder.typicode.com/posts',
+  baseURL: 'https://jsonplaceholder.typicode.com',
 });
 
 export default api;

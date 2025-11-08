@@ -1,62 +1,69 @@
 // src/pages/crm/AddPostPage.jsx
 import React, { useState } from 'react';
-import { createPost } from '../../services/postService'; // আমাদের সার্ভিস ইমপোর্ট
+import { createPost } from '../../services/postService';
 
 const AddPostPage = () => {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [message, setMessage] = useState('');
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setMessage('Submitting...');
-    
-    // API-তে পাঠানোর জন্য ডেটা প্রস্তুত
-    const postData = {
-      title: title,
-      body: body,
-      userId: 1, // ফেক API-এর জন্য একটি ডামি ইউজার আইডি
-    };
 
-    createPost(postData)
-      .then(response => {
-        console.log('API Response:', response.data);
-        // JSONPlaceholder একটি ফেক রেসপন্স পাঠাবে (e.g., id: 101)
-        setMessage(`Success! New post created with ID: ${response.data.id}`);
-        setTitle('');
-        setBody('');
-      })
-      .catch(error => {
-        console.error("Failed to create post", error);
-        setMessage('Error creating post.');
+    try {
+      const response = await createPost({
+        title,
+        body,
+        userId: 1,
       });
+
+      setMessage(`Success! New post created with ID: ${response.data.id}`);
+      setTitle('');
+      setBody('');
+    } catch (error) {
+      console.error('Failed to create post', error);
+      setMessage('Error creating post. Please try again.');
+    }
   };
 
   return (
-    <div>
-      <h2>Add New Post (CRM)</h2>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Title: </label>
-          <input 
-            type="text" 
-            value={title} 
-            onChange={(e) => setTitle(e.target.value)} 
-            required 
+    <section className="form-card">
+      <h2> Add New Post</h2>
+      <p className="form-card__lead">Use this form to add content to the CRM workspace.</p>
+
+      <form className="form" onSubmit={handleSubmit}>
+        <div className="form-field">
+          <label htmlFor="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            required
+            placeholder="Write a compelling title"
           />
         </div>
-        <div>
-          <label>Body: </label>
-          <textarea 
-            value={body} 
-            onChange={(e) => setBody(e.target.value)} 
-            required 
+
+        <div className="form-field">
+          <label htmlFor="body">Body</label>
+          <textarea
+            id="body"
+            rows="5"
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            required
+            placeholder="Add the details for your post"
           />
         </div>
-        <button type="submit">Create Post</button>
+
+        <button type="submit" className="btn-primary">
+          Create Post
+        </button>
       </form>
-      {message && <p>{message}</p>}
-    </div>
+
+      {message && <p className="form-message">{message}</p>}
+    </section>
   );
 };
 
